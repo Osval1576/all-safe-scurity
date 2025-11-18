@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Safe Security - Sistema de Soporte</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1e3a8a;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        /* Notifications */
+        .notification-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .notification {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification.success {
+            border-left-color: var(--secondary);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification i {
+            font-size: 1.2rem;
+        }
+
+        .notification.success i {
+            color: var(--secondary);
+        }
+
+        .notification.warning i {
+            color: var(--warning);
+        }
+
+        .notification.error i {
+            color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Auth Forms */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            padding: 3rem 0;
+        }
+
+        .auth-card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .auth-tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .user-type-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-type {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-type.selected {
+            border-color: var(--primary);
+            background-color: rgba(26, 86, 219, 0.05);
+        }
+
+        .user-type i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+
+        .user-type.selected i {
+            color: var(--primary);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-message h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        /* Chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background-color: #f8fafc;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+
+        .message.client {
+            margin-left: auto;
+        }
+
+        .message.technician {
+            margin-right: auto;
+        }
+
+        .message-content {
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius);
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .message.client .message-content {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.3rem;
+            text-align: right;
+        }
+
+        .message.client .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .attachment {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .attachment i {
+            margin-right: 0.3rem;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+        }
+
+        .file-upload-btn {
+            background: var(--gray-light);
+            border: none;
+            border-radius: var(--radius);
+            padding: 0 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Appointments */
+        .appointment-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .appointment-list {
+            margin-top: 1.5rem;
+        }
+
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+
+        .appointment-info h4 {
+            margin-bottom: 0.3rem;
+        }
+
+        .appointment-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .appointment-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-confirmed {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-completed {
+            background-color: rgba(100, 116, 139, 0.1);
+            color: var(--gray);
+        }
+
+        /* Rating System */
+        .rating {
+            display: flex;
+            gap: 0.2rem;
+            margin: 0.5rem 0;
+        }
+
+        .star {
+            color: var(--gray-light);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star.active {
+            color: var(--warning);
+        }
+
+        /* Technician Dashboard */
+        .technician-dashboard {
+            display: none;
+        }
+
+        .ticket-list {
+            margin-top: 1.5rem;
+        }
+
+        .ticket-item {
+            padding: 1.2rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ticket-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .ticket-client {
+            font-weight: 600;
+        }
+
+        .ticket-priority {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .ticket-description {
+            color: var(--gray);
+            margin-bottom: 0.8rem;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Map */
+        #map {
+            height: 300px;
+            border-radius: var(--radius);
+            margin-top: 1rem;
+        }
+
+        /* Service History */
+        .service-history {
+            margin-top: 2rem;
+        }
+
+        .history-item {
+            padding: 1rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Admin Dashboard */
+        .admin-dashboard {
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .footer-column h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: var(--gray-light);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .appointment-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>All Safe Security</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#home">Inicio</a>
+                    <a href="#services">Servicios</a>
+                    <a href="#about">Nosotros</a>
+                    <a href="#contact">Contacto</a>
+                </div>
+                <div class="user-actions">
+                    <button class="btn btn-outline" id="loginBtn">Iniciar Sesión</button>
+                    <button class="btn btn-primary" id="registerBtn">Registrarse</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Soporte Técnico All Safe Security</h1>
+            <p>Conectamos a nuestros clientes con técnicos especializados para resolver cualquier inconveniente con sus sistemas de seguridad.</p>
+            <button class="btn btn-primary" id="heroRegisterBtn">Comenzar Ahora</button>
+        </div>
+    </section>
+
+    <!-- Authentication Section -->
+    <section class="auth-container" id="authSection" style="display: none;">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="loginTab">Iniciar Sesión</div>
+                <div class="auth-tab" id="registerTab">Registrarse</div>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="user-type-selector">
+                    <div class="user-type" id="clientType">
+                        <i class="fas fa-user"></i>
+                        <div>Cliente</div>
+                    </div>
+                    <div class="user-type" id="technicianType">
+                        <i class="fas fa-tools"></i>
+                        <div>Técnico</div>
+                    </div>
+                    <div class="user-type" id="adminType">
+                        <i class="fas fa-cog"></i>
+                        <div>Administrador</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">Iniciar Sesión</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" style="display: none;">
+                <div class="user-type-selector">
+                    <div class="user-type selected" id="regClientType">
+                        <i class="fas fa-user"></i>
+                        <div>Cliente</div>
+                    </div>
+                    <div class="user-type" id="regTechnicianType">
+                        <i class="fas fa-tools"></i>
+                        <div>Técnico</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="registerName">Nombre Completo</label>
+                    <input type="text" id="registerName" class="form-control" placeholder="Tu nombre completo">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Correo Electrónico</label>
+                    <input type="email" id="registerEmail" class="form-control" placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="registerPhone">Teléfono</label>
+                    <input type="tel" id="registerPhone" class="form-control" placeholder="+1 (555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input type="password" id="registerPassword" class="form-control" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmar Contraseña</label>
+                    <input type="password" id="registerConfirmPassword" class="form-control" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" id="registerSubmitBtn">Crear Cuenta</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Client Dashboard -->
+    <section class="dashboard container" id="clientDashboard">
+        <div class="dashboard-header">
+            <div class="welcome-message">
+                <h2>Bienvenido, <span id="clientName">Cliente</span></h2>
+                <p>Estamos aquí para ayudarte con cualquier problema de seguridad</p>
+            </div>
+            <button class="btn btn-outline" id="logoutBtn">Cerrar Sesión</button>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Chat con Técnico</h3>
+                    <span class="status-indicator online"><i class="fas fa-circle"></i> En línea</span>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message">
+                            <div class="message-content">
+                                Hola, soy Juan, técnico de All Safe Security. ¿En qué puedo ayudarte hoy?
+                            </div>
+                            <div class="message-time">10:05 AM</div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Escribe tu mensaje...">
+                        <label for="fileUpload" class="file-upload-btn">
+                            <i class="fas fa-paperclip"></i>
+                        </label>
+                        <input type="file" id="fileUpload" style="display: none;">
+                        <button class="btn btn-primary" id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Agendar Cita</h3>
+                </div>
+                <form class="appointment-form">
+                    <div class="form-group">
+                        <label for="appointmentDate">Fecha</label>
+                        <input type="date" id="appointmentDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Hora</label>
+                        <input type="time" id="appointmentTime" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentType">Tipo de Servicio</label>
+                        <select id="appointmentType" class="form-control">
+                            <option value="">Selecciona un servicio</option>
+                            <option value="installation">Instalación de Sistema</option>
+                            <option value="maintenance">Mantenimiento</option>
+                            <option value="repair">Reparación</option>
+                            <option value="consultation">Consulta Técnica</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentAddress">Dirección</label>
+                        <input type="text" id="appointmentAddress" class="form-control" placeholder="Dirección donde se realizará el servicio">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="appointmentDescription">Descripción del Problema</label>
+                        <textarea id="appointmentDescription" class="form-control" rows="3" placeholder="Describe detalladamente el problema que estás experimentando"></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="grid-column: 1 / -1;" id="scheduleAppointmentBtn">Agendar Cita</button>
+                </form>
+
+                <div class="appointment-list">
+                    <h4 style="margin-bottom: 1rem;">Citas Programadas</h4>
+                    <div id="appointmentsList">
+                        <!-- Las citas se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service History -->
+        <div class="card service-history">
+            <div class="card-header">
+                <h3 class="card-title">Historial de Servicios</h3>
+            </div>
+            <div id="serviceHistoryList">
+                <!-- El historial se cargará dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Technician Dashboard -->
+    <section class="dashboard technician-dashboard container" id="technicianDashboard">
+        <div class="dashboard-header">
+            <div class="welcome-message">
+                <h2>Panel de Técnico</h2>
+                <p>Gestiona tus tickets y citas programadas</p>
+            </div>
+            <button class="btn btn-outline" id="techLogoutBtn">Cerrar Sesión</button>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Tickets Activos</h3>
+                    <span class="badge" id="pendingTicketsCount">3 pendientes</span>
+                </div>
+                <div class="ticket-list" id="ticketsList">
+                    <!-- Los tickets se cargarán dinámicamente -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Citas del Día</h3>
+                    <span class="badge" id="todayAppointmentsCount">2 programadas</span>
+                </div>
+                <div class="appointment-list" id="techAppointmentsList">
+                    <!-- Las citas se cargarán dinámicamente -->
+                </div>
+
+                <div class="card-header" style="margin-top: 2rem;">
+                    <h3 class="card-title">Chat con Cliente</h3>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="techChatMessages">
+                        <!-- Los mensajes se cargarán dinámicamente -->
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="techChatInput" placeholder="Escribe tu respuesta...">
+                        <button class="btn btn-primary" id="techSendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map for Appointments -->
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h3 class="card-title">Ubicación de Citas</h3>
+            </div>
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section class="dashboard admin-dashboard container" id="adminDashboard">
+        <div class="dashboard-header">
+            <div class="welcome-message">
+                <h2>Panel de Administración</h2>
+                <p>Gestiona técnicos y visualiza métricas del servicio</p>
+            </div>
+            <button class="btn btn-outline" id="adminLogoutBtn">Cerrar Sesión</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">Usuarios Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeTickets">0</div>
+                <div class="stat-label">Tickets Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedServices">0</div>
+                <div class="stat-label">Servicios Completados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgRating">0.0</div>
+                <div class="stat-label">Calificación Promedio</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Gestión de Técnicos</h3>
+                    <button class="btn btn-primary btn-sm" id="addTechnicianBtn">Agregar Técnico</button>
+                </div>
+                <div id="techniciansList">
+                    <!-- Lista de técnicos se cargará dinámicamente -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Métricas de Servicio</h3>
+                </div>
+                <div id="serviceMetrics">
+                    <!-- Las métricas se mostrarán aquí -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>All Safe Security</h3>
+                    <p>Proveedor líder de soluciones de seguridad para hogares y empresas.</p>
+                    <div class="social-links" style="margin-top: 1rem;">
+                        <a href="#" style="color: white; margin-right: 1rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; margin-right: 1rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="color: white; margin-right: 1rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white;"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Enlaces Rápidos</h3>
+                    <ul class="footer-links">
+                        <li><a href="#home">Inicio</a></li>
+                        <li><a href="#services">Servicios</a></li>
+                        <li><a href="#about">Nosotros</a></li>
+                        <li><a href="#contact">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Servicios</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Sistemas de Alarma</a></li>
+                        <li><a href="#">Vigilancia por CCTV</a></li>
+                        <li><a href="#">Control de Acceso</a></li>
+                        <li><a href="#">Monitoreo 24/7</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contacto</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt"></i> Av. Principal 123, Ciudad</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> info@allsafesecurity.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2023 All Safe Security. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Elementos DOM
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const heroRegisterBtn = document.getElementById('heroRegisterBtn');
+        const authSection = document.getElementById('authSection');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const clientDashboard = document.getElementById('clientDashboard');
+        const technicianDashboard = document.getElementById('technicianDashboard');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const techLogoutBtn = document.getElementById('techLogoutBtn');
+        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+        
+        // Selectores de tipo de usuario
+        const clientType = document.getElementById('clientType');
+        const technicianType = document.getElementById('technicianType');
+        const adminType = document.getElementById('adminType');
+        const regClientType = document.getElementById('regClientType');
+        const regTechnicianType = document.getElementById('regTechnicianType');
+        
+        // Botones de envío de formularios
+        const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+        const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+        
+        // Elementos del chat
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        const techChatMessages = document.getElementById('techChatMessages');
+        const techChatInput = document.getElementById('techChatInput');
+        const techSendMessageBtn = document.getElementById('techSendMessageBtn');
+        const fileUpload = document.getElementById('fileUpload');
+        
+        // Elementos de citas
+        const scheduleAppointmentBtn = document.getElementById('scheduleAppointmentBtn');
+        const appointmentsList = document.getElementById('appointmentsList');
+        const techAppointmentsList = document.getElementById('techAppointmentsList');
+        
+        // Elementos de administración
+        const addTechnicianBtn = document.getElementById('addTechnicianBtn');
+        const techniciansList = document.getElementById('techniciansList');
+        const serviceMetrics = document.getElementById('serviceMetrics');
+        
+        // Elementos de estadísticas
+        const totalUsers = document.getElementById('totalUsers');
+        const activeTickets = document.getElementById('activeTickets');
+        const completedServices = document.getElementById('completedServices');
+        const avgRating = document.getElementById('avgRating');
+        
+        // Elementos de historial
+        const serviceHistoryList = document.getElementById('serviceHistoryList');
+        const ticketsList = document.getElementById('ticketsList');
+
+        // Variables de estado
+        let currentUserType = 'client';
+        let isLoggedIn = false;
+        let currentUser = null;
+        let map = null;
+        let notifications = [];
+        let serviceHistory = [];
+        let appointments = [];
+        let tickets = [];
+        let technicians = [];
+        let ratings = [];
+
+        // Datos de ejemplo
+        const sampleData = {
+            users: [
+                { id: 1, name: "María González", email: "maria@ejemplo.com", type: "client", phone: "+1 (555) 123-4567" },
+                { id: 2, name: "Carlos Rodríguez", email: "carlos@ejemplo.com", type: "client", phone: "+1 (555) 234-5678" },
+                { id: 3, name: "Juan Pérez", email: "juan@tecnico.com", type: "technician", phone: "+1 (555) 345-6789" },
+                { id: 4, name: "Ana López", email: "ana@tecnico.com", type: "technician", phone: "+1 (555) 456-7890" },
+                { id: 5, name: "Admin", email: "admin@allsafe.com", type: "admin", phone: "+1 (555) 000-0000" }
+            ],
+            services: [
+                { id: 1, clientId: 1, technicianId: 3, type: "Reparación", date: "2023-10-15", status: "completed", rating: 5 },
+                { id: 2, clientId: 2, technicianId: 4, type: "Mantenimiento", date: "2023-10-20", status: "completed", rating: 4 },
+                { id: 3, clientId: 1, technicianId: 3, type: "Instalación", date: "2023-11-05", status: "completed", rating: 5 },
+                { id: 4, clientId: 2, technicianId: 4, type: "Consulta", date: "2023-11-10", status: "pending" }
+            ],
+            appointments: [
+                { id: 1, clientId: 1, technicianId: 3, type: "Mantenimiento", date: "2023-11-15", time: "10:00", address: "Av. Principal #123, Ciudad", status: "pending" },
+                { id: 2, clientId: 2, technicianId: 4, type: "Reparación", date: "2023-11-15", time: "14:30", address: "Calle Secundaria #456, Ciudad", status: "confirmed" },
+                { id: 3, clientId: 1, technicianId: 3, type: "Instalación", date: "2023-11-20", time: "09:00", address: "Av. Norte #789, Ciudad", status: "pending" }
+            ],
+            tickets: [
+                { id: 1, clientId: 1, technicianId: 3, subject: "Sistema de alarma no funciona", description: "Sistema de alarma no funciona correctamente, emite falsas alarmas.", priority: "high", status: "assigned" },
+                { id: 2, clientId: 2, technicianId: 4, subject: "Cámara con imagen pixelada", description: "Cámara de seguridad en la entrada principal tiene imagen pixelada.", priority: "medium", status: "assigned" },
+                { id: 3, clientId: 1, technicianId: null, subject: "Actualización de firmware", description: "Necesito actualizar el firmware de mi sistema central.", priority: "low", status: "open" }
+            ],
+            messages: [
+                { id: 1, ticketId: 1, sender: "client", content: "Hola, mi sistema de alarma está emitiendo falsas alarmas frecuentemente.", timestamp: "09:45 AM" },
+                { id: 2, ticketId: 1, sender: "technician", content: "Entiendo el problema. ¿Podrías decirme si hay algún patrón en cuando ocurren estas falsas alarmas?", timestamp: "09:46 AM" }
+            ]
+        };
+
+        // Inicializar datos
+        function initializeData() {
+            if (!localStorage.getItem('allSafeData')) {
+                localStorage.setItem('allSafeData', JSON.stringify(sampleData));
+            }
+            
+            const data = JSON.parse(localStorage.getItem('allSafeData'));
+            serviceHistory = data.services || [];
+            appointments = data.appointments || [];
+            tickets = data.tickets || [];
+            technicians = data.users.filter(user => user.type === 'technician') || [];
+            ratings = data.services.filter(service => service.rating) || [];
+        }
+
+        // Guardar datos
+        function saveData() {
+            const data = {
+                users: sampleData.users,
+                services: serviceHistory,
+                appointments: appointments,
+                tickets: tickets,
+                messages: sampleData.messages
+            };
+            localStorage.setItem('allSafeData', JSON.stringify(data));
+        }
+
+        // Event Listeners
+        loginBtn.addEventListener('click', () => {
+            showAuthSection();
+            showLoginForm();
+        });
+
+        registerBtn.addEventListener('click', () => {
+            showAuthSection();
+            showRegisterForm();
+        });
+
+        heroRegisterBtn.addEventListener('click', () => {
+            showAuthSection();
+            showRegisterForm();
+        });
+
+        loginTab.addEventListener('click', showLoginForm);
+        registerTab.addEventListener('click', showRegisterForm);
+
+        clientType.addEventListener('click', () => selectUserType('client', clientType, [technicianType, adminType]));
+        technicianType.addEventListener('click', () => selectUserType('technician', technicianType, [clientType, adminType]));
+        adminType.addEventListener('click', () => selectUserType('admin', adminType, [clientType, technicianType]));
+        regClientType.addEventListener('click', () => selectUserType('client', regClientType, [regTechnicianType]));
+        regTechnicianType.addEventListener('click', () => selectUserType('technician', regTechnicianType, [regClientType]));
+
+        loginSubmitBtn.addEventListener('click', handleLogin);
+        registerSubmitBtn.addEventListener('click', handleRegister);
+
+        logoutBtn.addEventListener('click', handleLogout);
+        techLogoutBtn.addEventListener('click', handleLogout);
+        adminLogoutBtn.addEventListener('click', handleLogout);
+
+        sendMessageBtn.addEventListener('click', sendMessage);
+        techSendMessageBtn.addEventListener('click', sendTechMessage);
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        techChatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendTechMessage();
+        });
+
+        scheduleAppointmentBtn.addEventListener('click', scheduleAppointment);
+        fileUpload.addEventListener('change', handleFileUpload);
+        addTechnicianBtn.addEventListener('click', showAddTechnicianModal);
+
+        // Funciones
+        function showAuthSection() {
+            authSection.style.display = 'flex';
+            document.getElementById('home').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showLoginForm() {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+        }
+
+        function showRegisterForm() {
+            registerTab.classList.add('active');
+            loginTab.classList.remove('active');
+            registerForm.style.display = 'block';
+            loginForm.style.display = 'none';
+        }
+
+        function selectUserType(type, selectedElement, otherElements) {
+            currentUserType = type;
+            selectedElement.classList.add('selected');
+            otherElements.forEach(element => element.classList.remove('selected'));
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showNotification('Por favor, completa todos los campos', 'error');
+                return;
+            }
+            
+            // Simulación de autenticación
+            const data = JSON.parse(localStorage.getItem('allSafeData'));
+            const user = data.users.find(u => u.email === email);
+            
+            if (user) {
+                isLoggedIn = true;
+                currentUser = user;
+                authSection.style.display = 'none';
+                
+                if (currentUserType === 'client') {
+                    clientDashboard.style.display = 'block';
+                    document.getElementById('clientName').textContent = user.name;
+                    loadClientData();
+                    showNotification(`Bienvenido/a ${user.name}`, 'success');
+                } else if (currentUserType === 'technician') {
+                    technicianDashboard.style.display = 'block';
+                    loadTechnicianData();
+                    showNotification(`Bienvenido/a ${user.name}`, 'success');
+                } else if (currentUserType === 'admin') {
+                    adminDashboard.style.display = 'block';
+                    loadAdminData();
+                    showNotification(`Bienvenido/a ${user.name}`, 'success');
+                }
+            } else {
+                showNotification('Credenciales incorrectas', 'error');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (!name || !email || !phone || !password || !confirmPassword) {
+                showNotification('Por favor, completa todos los campos', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showNotification('Las contraseñas no coinciden', 'error');
+                return;
+            }
+            
+            // Simulación de registro exitoso
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                phone: phone,
+                type: currentUserType
+            };
+            
+            const data = JSON.parse(localStorage.getItem('allSafeData'));
+            data.users.push(newUser);
+            localStorage.setItem('allSafeData', JSON.stringify(data));
+            
+            isLoggedIn = true;
+            currentUser = newUser;
+            authSection.style.display = 'none';
+            
+            if (currentUserType === 'client') {
+                clientDashboard.style.display = 'block';
+                document.getElementById('clientName').textContent = name;
+                loadClientData();
+                showNotification(`¡Cuenta creada exitosamente! Bienvenido/a ${name}`, 'success');
+            } else {
+                technicianDashboard.style.display = 'block';
+                loadTechnicianData();
+                showNotification(`¡Cuenta creada exitosamente! Bienvenido/a ${name}`, 'success');
+            }
+        }
+
+        function handleLogout() {
+            isLoggedIn = false;
+            currentUser = null;
+            clientDashboard.style.display = 'none';
+            technicianDashboard.style.display = 'none';
+            adminDashboard.style.display = 'none';
+            authSection.style.display = 'none';
+            
+            // Limpiar formularios
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('registerName').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPhone').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerConfirmPassword').value = '';
+            
+            showNotification('Sesión cerrada correctamente', 'success');
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message client';
+            messageElement.innerHTML = `
+                <div class="message-content">${message}</div>
+                <div class="message-time">${timeString}</div>
+            `;
+            
+            chatMessages.appendChild(messageElement);
+            chatInput.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Simular notificación push
+            simulatePushNotification('Nuevo mensaje del cliente');
+            
+            // Simular respuesta automática después de un tiempo
+            setTimeout(() => {
+                const responses = [
+                    "Entendido, voy a revisar tu caso.",
+                    "¿Podrías proporcionar más detalles sobre el problema?",
+                    "Parece que necesitamos programar una visita técnica.",
+                    "He revisado tu sistema remotamente y he identificado el problema."
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                const responseTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                const responseElement = document.createElement('div');
+                responseElement.className = 'message';
+                responseElement.innerHTML = `
+                    <div class="message-content">${randomResponse}</div>
+                    <div class="message-time">${responseTime}</div>
+                `;
+                
+                chatMessages.appendChild(responseElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 2000);
+        }
+
+        function sendTechMessage() {
+            const message = techChatInput.value.trim();
+            if (!message) return;
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message technician';
+            messageElement.innerHTML = `
+                <div class="message-content">${message}</div>
+                <div class="message-time">${timeString}</div>
+            `;
+            
+            techChatMessages.appendChild(messageElement);
+            techChatInput.value = '';
+            techChatMessages.scrollTop = techChatMessages.scrollHeight;
+            
+            // Simular notificación push
+            simulatePushNotification('Nuevo mensaje del técnico');
+        }
+
+        function scheduleAppointment() {
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const type = document.getElementById('appointmentType').value;
+            const address = document.getElementById('appointmentAddress').value;
+            const description = document.getElementById('appointmentDescription').value;
+            
+            if (!date || !time || !type || !address || !description) {
+                showNotification('Por favor, completa todos los campos para agendar la cita', 'error');
+                return;
+            }
+            
+            // Formatear fecha
+            const appointmentDate = new Date(date);
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            const formattedDate = appointmentDate.toLocaleDateString('es-ES', options);
+            
+            // Crear nueva cita
+            const newAppointment = {
+                id: Date.now(),
+                clientId: currentUser.id,
+                technicianId: null, // Será asignado por un administrador o sistema
+                type: document.getElementById('appointmentType').options[document.getElementById('appointmentType').selectedIndex].text,
+                date: date,
+                time: time,
+                address: address,
+                description: description,
+                status: 'pending'
+            };
+            
+            appointments.push(newAppointment);
+            saveData();
+            
+            // Actualizar interfaz
+            loadClientAppointments();
+            
+            // Limpiar formulario
+            document.getElementById('appointmentDate').value = '';
+            document.getElementById('appointmentTime').value = '';
+            document.getElementById('appointmentType').value = '';
+            document.getElementById('appointmentAddress').value = '';
+            document.getElementById('appointmentDescription').value = '';
+            
+            showNotification('¡Cita agendada exitosamente! Un técnico se pondrá en contacto contigo pronto.', 'success');
+            
+            // Simular recordatorio por correo
+            simulateEmailReminder(newAppointment);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Simular subida de archivo
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message client';
+            messageElement.innerHTML = `
+                <div class="message-content">
+                    <div>Archivo adjunto: ${file.name}</div>
+                    <div class="attachment">
+                        <i class="fas fa-paperclip"></i> ${file.name} (${formatFileSize(file.size)})
+                    </div>
+                </div>
+                <div class="message-time">${timeString}</div>
+            `;
+            
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Limpiar input de archivo
+            event.target.value = '';
+            
+            showNotification('Archivo adjuntado correctamente', 'success');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showAddTechnicianModal() {
+            const name = prompt("Nombre del técnico:");
+            const email = prompt("Email del técnico:");
+            const phone = prompt("Teléfono del técnico:");
+            
+            if (name && email && phone) {
+                const newTechnician = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    type: 'technician'
+                };
+                
+                const data = JSON.parse(localStorage.getItem('allSafeData'));
+                data.users.push(newTechnician);
+                localStorage.setItem('allSafeData', JSON.stringify(data));
+                
+                loadAdminData();
+                showNotification('Técnico agregado correctamente', 'success');
+            }
+        }
+
+        function loadClientData() {
+            loadClientAppointments();
+            loadServiceHistory();
+        }
+
+        function loadClientAppointments() {
+            const clientAppointments = appointments.filter(apt => apt.clientId === currentUser.id);
+            appointmentsList.innerHTML = '';
+            
+            if (clientAppointments.length === 0) {
+                appointmentsList.innerHTML = '<p>No tienes citas programadas.</p>';
+                return;
+            }
+            
+            clientAppointments.forEach(appointment => {
+                const appointmentDate = new Date(appointment.date);
+                const options = { day: 'numeric', month: 'short', year: 'numeric' };
+                const formattedDate = appointmentDate.toLocaleDateString('es-ES', options);
+                
+                const appointmentElement = document.createElement('div');
+                appointmentElement.className = 'appointment-item';
+                appointmentElement.innerHTML = `
+                    <div class="appointment-info">
+                        <h4>${appointment.type}</h4>
+                        <div class="appointment-date">${formattedDate} - ${appointment.time}</div>
+                        <div class="appointment-address">${appointment.address}</div>
+                    </div>
+                    <div class="appointment-status status-${appointment.status}">${getStatusText(appointment.status)}</div>
+                `;
+                
+                appointmentsList.appendChild(appointmentElement);
+            });
+        }
+
+        function loadServiceHistory() {
+            const clientServices = serviceHistory.filter(service => service.clientId === currentUser.id);
+            serviceHistoryList.innerHTML = '';
+            
+            if (clientServices.length === 0) {
+                serviceHistoryList.innerHTML = '<p>No hay historial de servicios.</p>';
+                return;
+            }
+            
+            clientServices.forEach(service => {
+                const serviceDate = new Date(service.date);
+                const options = { day: 'numeric', month: 'short', year: 'numeric' };
+                const formattedDate = serviceDate.toLocaleDateString('es-ES', options);
+                
+                const data = JSON.parse(localStorage.getItem('allSafeData'));
+                const technician = data.users.find(user => user.id === service.technicianId);
+                
+                const serviceElement = document.createElement('div');
+                serviceElement.className = 'history-item';
+                serviceElement.innerHTML = `
+                    <div class="history-header">
+                        <h4>${service.type}</h4>
+                        <span class="appointment-date">${formattedDate}</span>
+                    </div>
+                    <div class="history-details">
+                        <p>Técnico: ${technician ? technician.name : 'No asignado'}</p>
+                        <p>Estado: ${getStatusText(service.status)}</p>
+                        ${service.rating ? `
+                        <div class="rating">
+                            ${generateStarRating(service.rating)}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                serviceHistoryList.appendChild(serviceElement);
+            });
+        }
+
+        function loadTechnicianData() {
+            loadTechnicianTickets();
+            loadTechnicianAppointments();
+            initializeMap();
+        }
+
+        function loadTechnicianTickets() {
+            const technicianTickets = tickets.filter(ticket => ticket.technicianId === currentUser.id);
+            ticketsList.innerHTML = '';
+            
+            if (technicianTickets.length === 0) {
+                ticketsList.innerHTML = '<p>No tienes tickets asignados.</p>';
+                return;
+            }
+            
+            document.getElementById('pendingTicketsCount').textContent = `${technicianTickets.length} pendientes`;
+            
+            technicianTickets.forEach(ticket => {
+                const data = JSON.parse(localStorage.getItem('allSafeData'));
+                const client = data.users.find(user => user.id === ticket.clientId);
+                
+                const ticketElement = document.createElement('div');
+                ticketElement.className = 'ticket-item';
+                ticketElement.innerHTML = `
+                    <div class="ticket-header">
+                        <div class="ticket-client">${client.name}</div>
+                        <div class="ticket-priority priority-${ticket.priority}">${getPriorityText(ticket.priority)}</div>
+                    </div>
+                    <div class="ticket-description">${ticket.description}</div>
+                    <div class="ticket-actions">
+                        <button class="btn btn-primary btn-sm" onclick="acceptTicket(${ticket.id})">Aceptar</button>
+                        <button class="btn btn-outline btn-sm" onclick="viewTicketDetails(${ticket.id})">Ver Detalles</button>
+                    </div>
+                `;
+                
+                ticketsList.appendChild(ticketElement);
+            });
+        }
+
+        function loadTechnicianAppointments() {
+            const technicianAppointments = appointments.filter(apt => apt.technicianId === currentUser.id);
+            techAppointmentsList.innerHTML = '';
+            
+            if (technicianAppointments.length === 0) {
+                techAppointmentsList.innerHTML = '<p>No tienes citas programadas para hoy.</p>';
+                return;
+            }
+            
+            document.getElementById('todayAppointmentsCount').textContent = `${technicianAppointments.length} programadas`;
+            
+            technicianAppointments.forEach(appointment => {
+                const appointmentDate = new Date(appointment.date);
+                const options = { day: 'numeric', month: 'short', year: 'numeric' };
+                const formattedDate = appointmentDate.toLocaleDateString('es-ES', options);
+                
+                const data = JSON.parse(localStorage.getItem('allSafeData'));
+                const client = data.users.find(user => user.id === appointment.clientId);
+                
+                const appointmentElement = document.createElement('div');
+                appointmentElement.className = 'appointment-item';
+                appointmentElement.innerHTML = `
+                    <div class="appointment-info">
+                        <h4>${client.name}</h4>
+                        <div class="appointment-date">${formattedDate} - ${appointment.time}</div>
+                        <div class="appointment-address">${appointment.address}</div>
+                    </div>
+                    <div class="appointment-status status-${appointment.status}">${getStatusText(appointment.status)}</div>
+                `;
+                
+                techAppointmentsList.appendChild(appointmentElement);
+            });
+        }
+
+        function loadAdminData() {
+            const data = JSON.parse(localStorage.getItem('allSafeData'));
+            
+            // Actualizar estadísticas
+            totalUsers.textContent = data.users.length;
+            activeTickets.textContent = tickets.filter(ticket => ticket.status === 'open' || ticket.status === 'assigned').length;
+            completedServices.textContent = serviceHistory.filter(service => service.status === 'completed').length;
+            
+            const averageRating = ratings.length > 0 ? 
+                (ratings.reduce((sum, rating) => sum + rating.rating, 0) / ratings.length).toFixed(1) : '0.0';
+            avgRating.textContent = averageRating;
+            
+            // Cargar lista de técnicos
+            loadTechniciansList();
+        }
+
+        function loadTechniciansList() {
+            const data = JSON.parse(localStorage.getItem('allSafeData'));
+            const technicians = data.users.filter(user => user.type === 'technician');
+            techniciansList.innerHTML = '';
+            
+            technicians.forEach(technician => {
+                const technicianElement = document.createElement('div');
+                technicianElement.className = 'ticket-item';
+                technicianElement.innerHTML = `
+                    <div class="ticket-header">
+                        <div class="ticket-client">${technician.name}</div>
+                        <div class="ticket-priority priority-medium">Activo</div>
+                    </div>
+                    <div class="ticket-description">
+                        <p>Email: ${technician.email}</p>
+                        <p>Teléfono: ${technician.phone}</p>
+                    </div>
+                    <div class="ticket-actions">
+                        <button class="btn btn-warning btn-sm">Editar</button>
+                        <button class="btn btn-danger btn-sm">Eliminar</button>
+                    </div>
+                `;
+                
+                techniciansList.appendChild(technicianElement);
+            });
+        }
+
+        function initializeMap() {
+            if (map) {
+                map.remove();
+            }
+            
+            map = L.map('map').setView([40.7128, -74.0060], 12);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Añadir marcadores para las citas
+            const technicianAppointments = appointments.filter(apt => apt.technicianId === currentUser.id);
+            
+            technicianAppointments.forEach(appointment => {
+                // Simular coordenadas basadas en la dirección
+                const lat = 40.7128 + (Math.random() - 0.5) * 0.1;
+                const lng = -74.0060 + (Math.random() - 0.5) * 0.1;
+                
+                L.marker([lat, lng])
+                    .addTo(map)
+                    .bindPopup(`
+                        <b>${appointment.type}</b><br>
+                        ${appointment.address}<br>
+                        ${appointment.date} ${appointment.time}
+                    `);
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${getNotificationIcon(type)}"></i>
+                <div>${message}</div>
+            `;
+            
+            document.getElementById('notificationContainer').appendChild(notification);
+            
+            // Eliminar notificación después de 5 segundos
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'success': return 'check-circle';
+                case 'warning': return 'exclamation-triangle';
+                case 'error': return 'exclamation-circle';
+                default: return 'info-circle';
+            }
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'pending': return 'Pendiente';
+                case 'confirmed': return 'Confirmada';
+                case 'completed': return 'Completada';
+                default: return status;
+            }
+        }
+
+        function getPriorityText(priority) {
+            switch(priority) {
+                case 'high': return 'Alta';
+                case 'medium': return 'Media';
+                case 'low': return 'Baja';
+                default: return priority;
+            }
+        }
+
+        function generateStarRating(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += `<i class="fas fa-star star ${i <= rating ? 'active' : ''}"></i>`;
+            }
+            return stars;
+        }
+
+        function simulatePushNotification(message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('All Safe Security', {
+                    body: message,
+                    icon: '/favicon.ico'
+                });
+            } else if ('Notification' in window && Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification('All Safe Security', {
+                            body: message,
+                            icon: '/favicon.ico'
+                        });
+                    }
+                });
+            }
+            
+            // También mostrar notificación en la interfaz
+            showNotification(message, 'info');
+        }
+
+        function simulateEmailReminder(appointment) {
+            console.log(`Simulando envío de recordatorio por correo para cita del ${appointment.date} a las ${appointment.time}`);
+            // En una implementación real, aquí se integraría con un servicio de envío de correos
+        }
+
+        function acceptTicket(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.status = 'in-progress';
+                saveData();
+                loadTechnicianTickets();
+                showNotification('Ticket aceptado correctamente', 'success');
+            }
+        }
+
+        function viewTicketDetails(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                alert(`Detalles del Ticket:\n\nCliente: ${ticket.clientId}\nAsunto: ${ticket.subject}\nDescripción: ${ticket.description}\nPrioridad: ${getPriorityText(ticket.priority)}`);
+            }
+        }
+
+        // Solicitar permiso para notificaciones al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            if ('Notification' in window) {
+                Notification.requestPermission();
+            }
+            
+            initializeData();
+        });
+
+        // Inicialización
+        selectUserType('client', clientType, [technicianType, adminType]);
+        selectUserType('client', regClientType, [regTechnicianType]);
+    </script>
+</body>
+</html>
