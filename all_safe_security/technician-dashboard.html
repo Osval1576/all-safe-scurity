@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Safe Security - Panel del Técnico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>All Safe Security</span>
+                </div>
+                <div class="nav-links">
+                    <a href="technician-dashboard.html" class="active">Dashboard</a>
+                    <a href="#schedule">Agenda</a>
+                    <a href="#tickets">Tickets</a>
+                </div>
+                <div class="user-actions">
+                    <span id="techName">Técnico</span>
+                    <button class="btn btn-outline" id="techLogoutBtn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <section class="dashboard technician-dashboard container">
+        <div class="dashboard-header">
+            <div class="welcome-message">
+                <h2>Panel de Técnico</h2>
+                <p>Gestiona tus tickets y citas programadas</p>
+            </div>
+            <div class="tech-stats">
+                <div class="stat-badge">
+                    <span class="stat-number" id="completedServices">0</span>
+                    <span class="stat-label">Servicios Completados</span>
+                </div>
+                <div class="stat-badge">
+                    <span class="stat-number" id="avgRating">0.0</span>
+                    <span class="stat-label">Calificación</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Tickets Activos</h3>
+                    <span class="badge" id="pendingTicketsCount">0 pendientes</span>
+                </div>
+                <div class="ticket-list" id="ticketsList">
+                    <!-- Los tickets se cargarán dinámicamente -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Citas de Hoy</h3>
+                    <span class="badge" id="todayAppointmentsCount">0 programadas</span>
+                </div>
+                <div class="appointment-list" id="techAppointmentsList">
+                    <!-- Las citas se cargarán dinámicamente -->
+                </div>
+
+                <div class="card-header" style="margin-top: 2rem;">
+                    <h3 class="card-title">Chat con Clientes</h3>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="techChatMessages">
+                        <div class="message">
+                            <div class="message-content">
+                                Hola, necesito ayuda con mi sistema de alarma.
+                            </div>
+                            <div class="message-time" id="techInitialTime">09:45 AM</div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="techChatInput" placeholder="Escribe tu respuesta...">
+                        <button class="btn btn-primary" id="techSendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h3 class="card-title">Ubicación de Citas</h3>
+            </div>
+            <div id="map" style="height: 400px; border-radius: var(--radius);"></div>
+        </div>
+
+        <div class="card service-history" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h3 class="card-title">Mis Servicios Recientes</h3>
+            </div>
+            <div id="techServiceHistory">
+                <!-- El historial se cargará dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <script src="js/auth.js"></script>
+    <script src="js/init.js"></script>
+    <script src="js/realtime.js"></script>
+    <script src="js/technician.js"></script>
+</body>
+</html>

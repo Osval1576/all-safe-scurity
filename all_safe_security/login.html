@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Safe Security - Iniciar Sesión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <a href="index.html" style="text-decoration: none; color: inherit;">
+                        <span>All Safe Security</span>
+                    </a>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html">Inicio</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <section class="auth-container">
+        <div class="auth-card">
+            <h2>Iniciar Sesión</h2>
+            
+            <div class="user-type-selector">
+                <div class="user-type selected" id="clientType">
+                    <i class="fas fa-user"></i>
+                    <div>Cliente</div>
+                </div>
+                <div class="user-type" id="technicianType">
+                    <i class="fas fa-tools"></i>
+                    <div>Técnico</div>
+                </div>
+                <div class="user-type" id="adminType">
+                    <i class="fas fa-cog"></i>
+                    <div>Administrador</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="loginEmail">Correo Electrónico</label>
+                <input type="email" id="loginEmail" class="form-control" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Contraseña</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">Iniciar Sesión</button>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <p>¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/auth.js"></script>
+    <script src="js/init.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+            
+            if (loginSubmitBtn) {
+                loginSubmitBtn.addEventListener('click', function() {
+                    const email = document.getElementById('loginEmail').value;
+                    const password = document.getElementById('loginPassword').value;
+                    const userType = document.querySelector('.user-type.selected').id.replace('Type', '');
+                    
+                    if (!email || !password) {
+                        showNotification('Por favor, completa todos los campos', 'error');
+                        return;
+                    }
+                    
+                    if (handleLogin(email, password, userType)) {
+                        showNotification('Inicio de sesión exitoso', 'success');
+                    } else {
+                        showNotification('Credenciales incorrectas', 'error');
+                    }
+                });
+            }
+            
+            const userTypes = document.querySelectorAll('.user-type');
+            userTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    userTypes.forEach(t => t.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

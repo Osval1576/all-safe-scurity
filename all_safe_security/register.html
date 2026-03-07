@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Safe Security - Registro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <a href="index.html" style="text-decoration: none; color: inherit;">
+                        <span>All Safe Security</span>
+                    </a>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html">Inicio</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <section class="auth-container">
+        <div class="auth-card">
+            <h2>Crear Cuenta</h2>
+            
+            <div class="user-type-selector">
+                <div class="user-type selected" id="regClientType">
+                    <i class="fas fa-user"></i>
+                    <div>Cliente</div>
+                </div>
+                <div class="user-type" id="regTechnicianType">
+                    <i class="fas fa-tools"></i>
+                    <div>Técnico</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="registerName">Nombre Completo</label>
+                <input type="text" id="registerName" class="form-control" placeholder="Tu nombre completo">
+            </div>
+            <div class="form-group">
+                <label for="registerEmail">Correo Electrónico</label>
+                <input type="email" id="registerEmail" class="form-control" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label for="registerPhone">Teléfono</label>
+                <input type="tel" id="registerPhone" class="form-control" placeholder="+1 (555) 123-4567">
+            </div>
+            <div class="form-group">
+                <label for="registerPassword">Contraseña</label>
+                <input type="password" id="registerPassword" class="form-control" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label for="registerConfirmPassword">Confirmar Contraseña</label>
+                <input type="password" id="registerConfirmPassword" class="form-control" placeholder="••••••••">
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" id="registerSubmitBtn">Crear Cuenta</button>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión aquí</a></p>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/auth.js"></script>
+    <script src="js/init.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+            
+            if (registerSubmitBtn) {
+                registerSubmitBtn.addEventListener('click', function() {
+                    const name = document.getElementById('registerName').value;
+                    const email = document.getElementById('registerEmail').value;
+                    const phone = document.getElementById('registerPhone').value;
+                    const password = document.getElementById('registerPassword').value;
+                    const confirmPassword = document.getElementById('registerConfirmPassword').value;
+                    const userType = document.querySelector('.user-type.selected').id.replace('reg', '').replace('Type', '').toLowerCase();
+                    
+                    if (!name || !email || !phone || !password || !confirmPassword) {
+                        showNotification('Por favor, completa todos los campos', 'error');
+                        return;
+                    }
+                    
+                    if (password !== confirmPassword) {
+                        showNotification('Las contraseñas no coinciden', 'error');
+                        return;
+                    }
+                    
+                    if (password.length < 6) {
+                        showNotification('La contraseña debe tener al menos 6 caracteres', 'error');
+                        return;
+                    }
+                    
+                    const userData = {
+                        name: name,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        type: userType
+                    };
+                    
+                    const newUser = handleRegister(userData);
+                    if (newUser) {
+                        showNotification('¡Cuenta creada exitosamente!', 'success');
+                        setTimeout(() => {
+                            redirectToDashboard(userType);
+                        }, 1500);
+                    }
+                });
+            }
+            
+            const userTypes = document.querySelectorAll('.user-type');
+            userTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    userTypes.forEach(t => t.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

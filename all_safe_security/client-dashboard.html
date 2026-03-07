@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Safe Security - Panel del Cliente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>All Safe Security</span>
+                </div>
+                <div class="nav-links">
+                    <a href="client-dashboard.html" class="active">Dashboard</a>
+                    <a href="#services">Servicios</a>
+                </div>
+                <div class="user-actions">
+                    <span id="clientName">Usuario</span>
+                    <button class="btn btn-outline" id="logoutBtn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <section class="dashboard container">
+        <div class="dashboard-header">
+            <div class="welcome-message">
+                <h2>Bienvenido, <span id="clientNameDisplay">Cliente</span></h2>
+                <p>Estamos aquí para ayudarte con cualquier problema de seguridad</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Chat con Técnico</h3>
+                    <span class="status-indicator online"><i class="fas fa-circle"></i> En línea</span>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message">
+                            <div class="message-content">
+                                Hola, soy el técnico de All Safe Security. ¿En qué puedo ayudarte hoy?
+                            </div>
+                            <div class="message-time" id="initialTime">10:05 AM</div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Escribe tu mensaje...">
+                        <label for="fileUpload" class="file-upload-btn">
+                            <i class="fas fa-paperclip"></i>
+                        </label>
+                        <input type="file" id="fileUpload" style="display: none;">
+                        <button class="btn btn-primary" id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Agendar Cita</h3>
+                </div>
+                <form class="appointment-form">
+                    <div class="form-group">
+                        <label for="appointmentDate">Fecha</label>
+                        <input type="date" id="appointmentDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Hora</label>
+                        <input type="time" id="appointmentTime" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentType">Tipo de Servicio</label>
+                        <select id="appointmentType" class="form-control">
+                            <option value="">Selecciona un servicio</option>
+                            <option value="installation">Instalación de Sistema</option>
+                            <option value="maintenance">Mantenimiento</option>
+                            <option value="repair">Reparación</option>
+                            <option value="consultation">Consulta Técnica</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentAddress">Dirección</label>
+                        <input type="text" id="appointmentAddress" class="form-control" placeholder="Dirección donde se realizará el servicio">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="appointmentDescription">Descripción del Problema</label>
+                        <textarea id="appointmentDescription" class="form-control" rows="3" placeholder="Describe detalladamente el problema que estás experimentando"></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="grid-column: 1 / -1;" id="scheduleAppointmentBtn">Agendar Cita</button>
+                </form>
+
+                <div class="appointment-list">
+                    <h4 style="margin-bottom: 1rem;">Citas Programadas</h4>
+                    <div id="appointmentsList">
+                        <!-- Las citas se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card service-history">
+            <div class="card-header">
+                <h3 class="card-title">Historial de Servicios</h3>
+            </div>
+            <div id="serviceHistoryList">
+                <!-- El historial se cargará dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script src="js/auth.js"></script>
+    <script src="js/init.js"></script>
+    <script src="js/realtime.js"></script>
+    <script src="js/client.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Safe Security - Panel de Administración</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>All Safe Security</span>
+                </div>
+                <div class="nav-links">
+                    <a href="admin-dashboard.html" class="active">Dashboard</a>
+                    <a href="#technicians">Técnicos</a>
+                    <a href="#reports">Reportes</a>
+                    <a href="#settings">Configuración</a>
+                </div>
+                <div class="user-actions">
+                    <span id="adminName">Administrador</span>
+                    <button class="btn btn-outline" id="adminLogoutBtn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <section class="dashboard admin-dashboard container">
+        <div class="dashboard-header">
+            <div class="welcome-message">
+                <h2>Panel de Administración</h2>
+                <p>Gestiona técnicos y visualiza métricas del servicio</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">Usuarios Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeTickets">0</div>
+                <div class="stat-label">Tickets Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedServices">0</div>
+                <div class="stat-label">Servicios Completados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgRating">0.0</div>
+                <div class="stat-label">Calificación Promedio</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Gestión de Técnicos</h3>
+                    <button class="btn btn-primary btn-sm" id="addTechnicianBtn">Agregar Técnico</button>
+                </div>
+                <div id="techniciansList">
+                    <!-- Lista de técnicos se cargará dinámicamente -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Métricas de Servicio</h3>
+                </div>
+                <div id="serviceMetrics">
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <h4>Tickets por Prioridad</h4>
+                            <div class="priority-stats">
+                                <div class="priority-stat">
+                                    <span class="priority-dot high"></span>
+                                    <span>Alta: </span>
+                                    <span id="highPriorityCount">0</span>
+                                </div>
+                                <div class="priority-stat">
+                                    <span class="priority-dot medium"></span>
+                                    <span>Media: </span>
+                                    <span id="mediumPriorityCount">0</span>
+                                </div>
+                                <div class="priority-stat">
+                                    <span class="priority-dot low"></span>
+                                    <span>Baja: </span>
+                                    <span id="lowPriorityCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <h4>Servicios por Tipo</h4>
+                            <div class="service-type-stats" id="serviceTypeStats">
+                                <!-- Se cargará dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h3 class="card-title">Actividad Reciente</h3>
+            </div>
+            <div class="activity-list" id="recentActivity">
+                <!-- La actividad se cargará dinámicamente -->
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h3 class="card-title">Todos los Tickets</h3>
+            </div>
+            <div class="ticket-list" id="allTicketsList">
+                <!-- Todos los tickets se cargarán dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <div id="addTechnicianModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Nuevo Técnico</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="technicianForm">
+                    <div class="form-group">
+                        <label for="techName">Nombre Completo</label>
+                        <input type="text" id="techName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="techEmail">Correo Electrónico</label>
+                        <input type="email" id="techEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="techPhone">Teléfono</label>
+                        <input type="tel" id="techPhone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="techSpecialty">Especialidad</label>
+                        <select id="techSpecialty" class="form-control" required>
+                            <option value="">Seleccionar especialidad</option>
+                            <option value="alarms">Sistemas de Alarma</option>
+                            <option value="cameras">Cámaras CCTV</option>
+                            <option value="access">Control de Acceso</option>
+                            <option value="general">General</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" id="cancelTechnicianBtn">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Técnico</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+
+    <script src="js/realtime.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/init.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
